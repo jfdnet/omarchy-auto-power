@@ -21,9 +21,10 @@ management is active; full moon means stay-awake (everything suppressed).
   suspend→hibernate transition is systemd's built-in RTC logic. No extra
   daemons, no scripts, no state files.
 - Updating from a hypridle-based version (≤ 1.1.2)? The service migrates on
-  load: the managed `~/.config/hypr/hypridle.conf` is removed and
-  `hypridle.service` (which stock Omarchy never shipped) is disabled. Your
-  pre-install backup `hypridle.conf.omarchy-auto-power-backup`, if any, is
+  load: the managed `~/.config/hypr/hypridle.conf` is removed and, only when
+  that managed config was found, `hypridle.service` (which stock Omarchy never
+  shipped) is disabled. A hypridle setup you installed yourself is left alone.
+  Your pre-install backup `hypridle.conf.omarchy-auto-power-backup`, if any, is
   left in place.
 
 ## Install
@@ -128,8 +129,9 @@ suspend-then-hibernate (this plugin) → hibernate via systemd RTC.
   休眠(本插件)同时生效
 - 全部使用官方原语：Quickshell `IdleMonitor`(与官方 idle 插件同读
   ext-idle-notify)+ systemd 原生 suspend-then-hibernate,无脚本无轮询无状态
-- 从 hypridle 旧版(≤ 1.1.2)升级：加载时自动移除受管的 hypridle 配置并停用
-  hypridle 服务(stock Omarchy 本就不带)
+- 从 hypridle 旧版(≤ 1.1.2)升级：加载时自动移除受管的 hypridle 配置，并且只在该
+  受管配置存在时才停用 hypridle 服务(stock Omarchy 本就不带)；你自己装的
+  hypridle 不会被碰
 - 改策略：编辑插件内 `Service.qml` 的 `idleTimeoutSeconds`,然后
   `omarchy restart shell`;固定待机转休眠时间可选配置
   `/etc/systemd/sleep.conf.d/auto-power.conf`(`HibernateDelaySec=20min`)

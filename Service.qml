@@ -53,17 +53,19 @@ Item {
 
   // One-time migration away from the hypridle-based versions (<= 1.1.2):
   // remove the config we managed and stop the daemon our docs asked users to
-  // install (stock Omarchy does not ship hypridle). The pre-takeover backup,
-  // if any, is left untouched for the user.
+  // install (stock Omarchy does not ship hypridle). hypridle.service is the
+  // user's own unless our managed config proves it came from this plugin, so a
+  // fresh install, or a config the user wrote, never touches the service. The
+  // pre-takeover backup, if any, is left untouched for the user.
   readonly property string migrationScript:
     "conf=\"$HOME/.config/hypr/hypridle.conf\"\n" +
     "if [ -f \"$conf\" ] && grep -q \"MANAGED BY OMARCHY PLUGIN io.github.jfdnet.auto-power\" \"$conf\" 2>/dev/null; then\n" +
     "  rm -f \"$conf\"\n" +
     "  echo \"migration: removed managed hypridle.conf\"\n" +
-    "fi\n" +
-    "if systemctl --user is-active hypridle.service >/dev/null 2>&1 || systemctl --user is-enabled hypridle.service >/dev/null 2>&1; then\n" +
-    "  systemctl --user disable --now hypridle.service 2>/dev/null || true\n" +
-    "  echo \"migration: disabled hypridle.service\"\n" +
+    "  if systemctl --user is-active hypridle.service >/dev/null 2>&1 || systemctl --user is-enabled hypridle.service >/dev/null 2>&1; then\n" +
+    "    systemctl --user disable --now hypridle.service 2>/dev/null || true\n" +
+    "    echo \"migration: disabled hypridle.service\"\n" +
+    "  fi\n" +
     "fi"
 
   function handleIdleChanged() {
